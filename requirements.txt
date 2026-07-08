@@ -1,0 +1,77 @@
+# 💸 SCAM Tip Bot
+
+Телеграм-бот для перевода внутренних токенов **SCAM**.
+
+Ответьте (reply) на сообщение человека и напишите `пер 0,048` — бот переведёт ему
+0,048 SCAM и пришлёт картинку: сверху крупно `0,048`, снизу
+`#SCAM отправил(а) 0,048 SCAM для @user`.
+
+> ⚠️ SCAM — это **внутренние очки** в базе бота, а **не** криптовалюта в блокчейне.
+> Реальные монеты никуда не уходят, кошельки/приватные ключи не нужны.
+
+Команды: `/start`, `/balance`, `/top`, `/give 100` (в ответ, только для админа).
+
+---
+
+## Состав (ничего лишнего)
+
+```
+bot.py            логика бота (aiogram 3)
+db.py             база: балансы и переводы (SQLAlchemy async)
+image_gen.py      генерация картинки (Pillow)
+assets/           шрифты DejaVu (кириллица)
+requirements.txt  зависимости
+Dockerfile        сборка и запуск на Railway
+.env.example      пример переменных окружения
+.gitignore
+```
+
+Сборка идёт через **Dockerfile** — файлов `Procfile` и `railway.json` тут
+специально нет (именно они вызывали ошибки парсинга). Ничего добавлять не нужно.
+
+---
+
+## 🚀 Деплой на Railway
+
+1. **Токен бота.** В [@BotFather](https://t.me/BotFather): `/newbot` → скопируйте токен.
+
+2. **GitHub.** Залейте эту папку в новый репозиторий:
+   ```bash
+   git init
+   git add .
+   git commit -m "SCAM tip bot"
+   git branch -M main
+   git remote add origin https://github.com/ВАШ_ЛОГИН/scam-tip-bot.git
+   git push -u origin main
+   ```
+   > Если у вас уже был репозиторий со старыми `Procfile`/`railway.json` —
+   > удалите их оттуда, иначе Railway снова упадёт на них.
+
+3. **Railway.** [railway.app](https://railway.app) → **New Project** →
+   **Deploy from GitHub repo** → выберите репозиторий.
+   Railway увидит `Dockerfile` и соберёт по нему автоматически.
+
+4. **PostgreSQL.** В проекте: **+ New → Database → Add PostgreSQL**.
+   Переменная `DATABASE_URL` подставится сама (код её подхватит).
+
+5. **Переменные.** Сервис бота → **Variables**:
+   | Переменная         | Значение                       | Обязательно |
+   |--------------------|--------------------------------|:-----------:|
+   | `BOT_TOKEN`        | токен от BotFather             | ✅          |
+   | `ADMIN_IDS`        | ваш Telegram id (для `/give`)  | ⬜          |
+   | `STARTING_BALANCE` | стартовый баланс, напр. `1000` | ⬜          |
+
+   Свой id: [@userinfobot](https://t.me/userinfobot).
+
+6. Готово. В логах появится `Запускаю polling…` — напишите боту `/start`.
+
+---
+
+## Локальный запуск
+
+```bash
+pip install -r requirements.txt
+export BOT_TOKEN=ваш_токен          # Windows: set BOT_TOKEN=...
+python bot.py
+```
+Без `DATABASE_URL` данные лягут в локальный `scam.db` (SQLite).
